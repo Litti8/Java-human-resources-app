@@ -1,9 +1,11 @@
 package litti8.hr.controller;
 
+import litti8.hr.exception.ResourceNotFoundException;
 import litti8.hr.model.Employee;
 import litti8.hr.service.IEmployeeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,6 +44,17 @@ public class EmployeeController {
                 newEmployee.getEmployeeId());
 
         return newEmployee;
+    }
+
+    @GetMapping("/employees/{id}")
+    public ResponseEntity<Employee> getEmployeeById(@PathVariable("id") Integer employeeId) {
+
+        Employee employee = employeeService.getEmployeeById(employeeId);
+        if(employee == null) {
+            throw new ResourceNotFoundException("Employee not found with id: " + employeeId);
+        }
+        logger.info("Fetching employee with id: {}", employeeId);
+        return ResponseEntity.ok(employee);
     }
 
 }
