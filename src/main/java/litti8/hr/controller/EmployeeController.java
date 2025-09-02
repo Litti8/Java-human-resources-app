@@ -57,4 +57,23 @@ public class EmployeeController {
         return ResponseEntity.ok(employee);
     }
 
+    @PutMapping("/employees/{id}")
+    public ResponseEntity<Employee>
+        updateEmployee(@PathVariable("id") Integer employeeId,
+                       @RequestBody Employee employeeDetails) {
+
+        Employee employee = employeeService.getEmployeeById(employeeId);
+        if(employee == null) {
+            throw new ResourceNotFoundException("Employee not found with id: " + employeeId);
+        }
+
+        employee.setName(employeeDetails.getName());
+        employee.setDepartment(employeeDetails.getDepartment());
+        employee.setSalary(employeeDetails.getSalary());
+
+        employeeService.saveEmployee(employee);
+        logger.info("Updated employee with id: {}", employeeId);
+        return ResponseEntity.ok(employee);
+    }
+
 }
