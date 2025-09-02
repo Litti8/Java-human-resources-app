@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("hr-app")
@@ -76,4 +78,23 @@ public class EmployeeController {
         return ResponseEntity.ok(employee);
     }
 
+    @DeleteMapping("/employees/{id}")
+    public ResponseEntity<Map<String, Boolean>>
+        deleteEmployee(@PathVariable("id") Integer employeeId) {
+
+        Employee employee = employeeService.getEmployeeById(employeeId);
+        if(employee == null) {
+            throw new ResourceNotFoundException("Employee not found with id: " + employeeId);
+        }
+
+        employeeService.deleteEmployee(employee);
+
+        // Create a response map to indicate successful deletion
+        Map<String, Boolean> response = new HashMap<>();
+        response.put("deleted", Boolean.TRUE);
+
+        logger.info("Deleted employee with id: {}", employeeId);
+
+        return ResponseEntity.ok(response);
+    }
 }
